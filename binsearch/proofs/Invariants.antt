@@ -1,0 +1,28 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.binsearch.crate.given use bsearch-given
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from RattleGenerated.Prelude use
+    Bool, Err, List, None, Ok, Option, Result, Some, [], bit_and, bit_or, bit_xor, cond, drop, eqb, false,
+    inl, inr, leb, length, ltb, max, min, not, pos, refl, take, true, ℕ, ℤ, ⊤, ◌%◌, ◌*◌, ◌/◌, ◌≡◌,
+    ◌≢◌, ◌≤◌
+from native.List use drop, get_elem?, get_elem?-eq-get_or, get_elem?-eq-none, get_or, lengths, replicate, set
+from std.Bool use Bool, cond, false, true
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- At every step the window [lo, hi) still lies inside the slice, and it is
+-- all that can hold the key: everything before lo is below the key, and
+-- everything from hi on is above it. The measure is the window's width,
+-- which every step at least halves.
+abbrev pub bsearch {𝓁} : bsearch-given {𝓁, _}
+bsearch = record {
+  loop-lo = λ now.
+    (now.lo ≤ now.hi × now.hi ≤ length now.items.now)
+    × ((j : ℕ) (a : ℕ) → j < now.lo → get_elem? now.items.now j ≡ Some a → a < now.key)
+    × ((j : ℕ) (a : ℕ) → now.hi ≤ j → get_elem? now.items.now j ≡ Some a → now.key < a);
+  loop-lo-measure = λ now. now.hi - now.lo;
+}

@@ -1,0 +1,17 @@
+-- The order a binary search relies on: a slice of the natural numbers that
+-- models `u8`, sorted by non-decreasing order along its indices.
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from RattleGenerated.Prelude use
+    Bool, Err, List, None, Ok, Option, Result, Some, [], bit_and, bit_or, bit_xor, cond, drop, eqb, false,
+    inl, inr, leb, length, ltb, max, min, not, pos, refl, take, true, ℕ, ℤ, ⊤, ◌%◌, ◌*◌, ◌/◌, ◌≡◌,
+    ◌≢◌, ◌≤◌
+from native.List use drop, get_elem?, get_elem?-eq-get_or, get_elem?-eq-none, get_or, lengths, replicate, set
+from std.Bool use Bool, cond, false, true
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- The list is sorted by non-decreasing order: an element at an earlier index
+-- is no greater than an element at a later one.
+abbrev pub sorted : List ℕ → Type 0
+sorted xs = (i j : ℕ) (a b : ℕ) → i < j → get_elem? xs i ≡ Some a → get_elem? xs j ≡ Some b → a ≤ b

@@ -1,0 +1,80 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Rattle.binsearch.specs use sorted
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.core.specs.Lemmas.Unsafe.Elements use at_bound, has_some
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from RattleGenerated.Prelude use
+    Bool, Err, List, None, Ok, Option, Result, Some, [], bit_and, bit_or, bit_xor, cond, drop, eqb, false,
+    inl, inr, leb, length, ltb, max, min, not, pos, refl, take, true, ℕ, ℤ, ⊤, ◌%◌, ◌*◌, ◌/◌, ◌≡◌,
+    ◌≢◌, ◌≤◌
+from native.List use drop, elements, get_elem?, get_elem?-eq-get_or, get_elem?-eq-none, get_or, lengths, replicate, set
+from std.Bool use Bool, cond, false, true
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- Past the slice's last index there is no element: index 6 and beyond lie
+-- outside the six elements, so they can never answer `Some`.
+pub data-out : (j : ℕ) (b : ℕ) → get_elem? {A = ℕ} [ 0, 7, 7, 19, 42, 91 ] j ≡ Some b → j < 6
+data-out zero _ _ = omega
+data-out (suc zero) _ _ = omega
+data-out (suc (suc zero)) _ _ = omega
+data-out (suc (suc (suc zero))) _ _ = omega
+data-out (suc (suc (suc (suc zero)))) _ _ = omega
+data-out (suc (suc (suc (suc (suc zero))))) _ _ = omega
+data-out (suc (suc (suc (suc (suc (suc k)))))) _ found = absurd (grind only found)
+
+-- The slice main searches: sorted by non-decreasing order, checked at each
+-- pair of indices below its length.
+pub data-sorted : sorted [ 0, 7, 7, 19, 42, 91 ]
+data-sorted zero j a b lt at-i at-j = grind only at-i
+data-sorted (suc zero) zero a b lt at-i at-j = absurd (omega only lt)
+data-sorted (suc zero) (suc zero) a b lt at-i at-j = absurd (omega only lt)
+data-sorted (suc zero) (suc (suc zero)) a b lt at-i at-j = grind only (at-i, at-j)
+data-sorted (suc zero) (suc (suc (suc zero))) a b lt at-i at-j = grind only (at-i, at-j)
+data-sorted (suc zero) (suc (suc (suc (suc zero)))) a b lt at-i at-j = grind only (at-i, at-j)
+data-sorted (suc zero) (suc (suc (suc (suc (suc zero))))) a b lt at-i at-j = grind only (at-i, at-j)
+data-sorted (suc zero) (suc (suc (suc (suc (suc (suc k)))))) a b lt at-i at-j = absurd (grind only at-j)
+data-sorted (suc (suc zero)) zero a b lt at-i at-j = absurd (omega only lt)
+data-sorted (suc (suc zero)) (suc zero) a b lt at-i at-j = absurd (omega only lt)
+data-sorted (suc (suc zero)) (suc (suc zero)) a b lt at-i at-j = absurd (omega only lt)
+data-sorted (suc (suc zero)) (suc (suc (suc zero))) a b lt at-i at-j = grind only (at-i, at-j)
+data-sorted (suc (suc zero)) (suc (suc (suc (suc zero)))) a b lt at-i at-j = grind only (at-i, at-j)
+data-sorted (suc (suc zero)) (suc (suc (suc (suc (suc zero))))) a b lt at-i at-j = grind only (at-i, at-j)
+data-sorted (suc (suc zero)) (suc (suc (suc (suc (suc (suc k)))))) a b lt at-i at-j = absurd (grind only at-j)
+data-sorted (suc (suc (suc zero))) zero a b lt at-i at-j = absurd (omega only lt)
+data-sorted (suc (suc (suc zero))) (suc zero) a b lt at-i at-j = absurd (omega only lt)
+data-sorted (suc (suc (suc zero))) (suc (suc zero)) a b lt at-i at-j = absurd (omega only lt)
+data-sorted (suc (suc (suc zero))) (suc (suc (suc zero))) a b lt at-i at-j = absurd (omega only lt)
+data-sorted (suc (suc (suc zero))) (suc (suc (suc (suc zero)))) a b lt at-i at-j = grind only (at-i, at-j)
+data-sorted (suc (suc (suc zero))) (suc (suc (suc (suc (suc zero))))) a b lt at-i at-j = grind only (at-i, at-j)
+data-sorted (suc (suc (suc zero))) (suc (suc (suc (suc (suc (suc k)))))) a b lt at-i at-j = absurd (grind only at-j)
+data-sorted (suc (suc (suc (suc zero)))) zero a b lt at-i at-j = absurd (omega only lt)
+data-sorted (suc (suc (suc (suc zero)))) (suc zero) a b lt at-i at-j = absurd (omega only lt)
+data-sorted (suc (suc (suc (suc zero)))) (suc (suc zero)) a b lt at-i at-j = absurd (omega only lt)
+data-sorted (suc (suc (suc (suc zero)))) (suc (suc (suc zero))) a b lt at-i at-j = absurd (omega only lt)
+data-sorted (suc (suc (suc (suc zero)))) (suc (suc (suc (suc zero)))) a b lt at-i at-j = absurd (omega only lt)
+data-sorted (suc (suc (suc (suc zero)))) (suc (suc (suc (suc (suc zero))))) a b lt at-i at-j = grind only (at-i, at-j)
+data-sorted (suc (suc (suc (suc zero)))) (suc (suc (suc (suc (suc (suc k)))))) a b lt at-i at-j = absurd (grind only at-j)
+data-sorted (suc (suc (suc (suc (suc k))))) j a b lt at-i at-j = absurd (omega only (data-out j b at-j, lt))
+
+-- In this slice the key 42 sits only at index 4.
+pub data-only-at-4 : (i : ℕ) → get_elem? {A = ℕ} [ 0, 7, 7, 19, 42, 91 ] i ≡ Some 42 → i ≡ 4
+data-only-at-4 zero found = absurd (grind only found)
+data-only-at-4 (suc zero) found = absurd (grind only found)
+data-only-at-4 (suc (suc zero)) found = absurd (grind only found)
+data-only-at-4 (suc (suc (suc zero))) found = absurd (grind only found)
+data-only-at-4 (suc (suc (suc (suc zero)))) found = omega
+data-only-at-4 (suc (suc (suc (suc (suc zero))))) found = absurd (grind only found)
+data-only-at-4 (suc (suc (suc (suc (suc (suc k)))))) found = absurd (grind only found)
+
+-- The check build answers 255 when the search says None, so that branch must
+-- be unreachable. The `miss` contract says None means the key sits nowhere in
+-- the slice; but 42 sits at index 4, so None is impossible for this call.
+pub data-has-42 : ¬ ((i : ℕ) → get_elem? {A = ℕ} [ 0, 7, 7, 19, 42, 91 ] i ≢ Some 42)
+data-has-42 nowhere = absurd (grind only (nowhere 4))
+
+pub ruleset default_tactic = (auto, elements, lengths, data-sorted, data-only-at-4, data-has-42)
